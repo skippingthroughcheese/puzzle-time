@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>For Cami</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink-bg: #FBE7E1;
+    --pink-card: #FFF7F4;
+    --pink-soft: #F6D0C6;
+    --pink-deep: #E9A392;
+    --emerald: #1E9C74;
+    --emerald-dark: #12664D;
+    --emerald-light: #CDEEE1;
+    --ink: #4A342E;
+    --ink-soft: #8A6A60;
+    --white: #FFFDFB;
+    --shadow: 0 18px 40px rgba(74,52,46,0.18);
+    --radius: 28px;
+    --cursor-cute: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M9 30c-3-1-5-4-5-8l0-6c0-1 1-2 2-2s2 1 2 2l0 4 1-11c0-1 1-2 2-2s2 1 2 2l0 9 0-12c0-1 1-2 2-2s2 1 2 2l0 12 0-9c0-1 1-2 2-2s2 1 2 2l0 11c2 0 3 1 3 3l0 5c0 5-4 9-9 9l-6 0z' fill='%23F6CBB8' stroke='%234A3630' stroke-width='1.2' stroke-linejoin='round'/><ellipse cx='10' cy='9' rx='1.7' ry='2.3' fill='%23FF6FA0' stroke='%234A3630' stroke-width='0.6'/><circle cx='9.4' cy='8.2' r='0.5' fill='%23FFE3EF'/></svg>") 10 8, pointer;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0;
+    min-height:100%;
+  }
+
+  body{
+    font-family:'Quicksand', sans-serif;
+    color:var(--ink);
+    background: var(--pink-bg);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px 16px;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  /* soft decorative blobs behind everything */
+  body::before, body::after{
+    content:"";
+    position:fixed;
+    border-radius:50%;
+    filter:blur(60px);
+    z-index:0;
+    opacity:0.55;
+  }
+  body::before{
+    width:340px; height:340px;
+    background:var(--emerald-light);
+    top:-90px; left:-90px;
+  }
+  body::after{
+    width:380px; height:380px;
+    background:var(--pink-soft);
+    bottom:-110px; right:-110px;
+  }
+
+  h1,h2,h3{
+    font-family:'Baloo 2', sans-serif;
+    margin:0 0 14px;
+    line-height:1.25;
+    color:var(--emerald-dark);
+  }
+
+  p{
+    line-height:1.7;
+    font-size:16px;
+    margin:0 0 18px;
+    color:var(--ink);
+  }
+
+  .wrap{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:560px;
+  }
+
+  .card{
+    background:var(--pink-card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:36px 30px;
+    text-align:center;
+    border:2px solid var(--white);
+  }
+
+  .scene{ display:none; }
+  .scene.active{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    animation: fadeUp .5s ease;
+  }
+
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(14px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .eyebrow{
+    font-family:'Baloo 2', sans-serif;
+    font-size:13px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--emerald);
+    margin-bottom:6px;
+  }
+
+  /* Illustration panel used by flower / beach / garden scenes */
+  .illustration{
+    width:100%;
+    border-radius:20px;
+    overflow:hidden;
+    margin-bottom:22px;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.6);
+  }
+  .illustration svg{ display:block; width:100%; height:auto; }
+
+  /* Buttons */
+  .btn{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:16px;
+    border:none;
+    border-radius:999px;
+    padding:14px 32px;
+    cursor: var(--cursor-cute);
+    transition: transform .15s ease, box-shadow .15s ease, background .2s ease;
+    margin:6px;
+  }
+  .btn:active{ transform:scale(0.96); }
+
+  .btn-primary{
+    background:var(--emerald);
+    color:var(--white);
+    box-shadow:0 10px 22px rgba(30,156,116,0.35);
+  }
+  .btn-primary:hover{
+    background:var(--emerald-dark);
+    transform:translateY(-2px);
+    box-shadow:0 14px 26px rgba(30,156,116,0.42);
+  }
+
+  .btn-secondary{
+    background:var(--white);
+    color:var(--emerald-dark);
+    box-shadow:0 8px 18px rgba(74,52,46,0.15);
+    border:2px solid var(--pink-soft);
+  }
+  .btn-secondary:hover{
+    transform:translateY(-2px);
+    border-color:var(--emerald);
+  }
+
+  .btn-row{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:4px;
+    margin-top:8px;
+  }
+
+  /* Text inputs (single field, used for most answers) */
+  .answer-row{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-top:6px;
+  }
+
+  input[type="text"]{
+    font-family:'Quicksand', sans-serif;
+    font-weight:600;
+    font-size:16px;
+    padding:13px 18px;
+    border-radius:16px;
+    border:2px solid var(--pink-soft);
+    background:var(--white);
+    color:var(--ink);
+    text-align:center;
+    min-width:180px;
+    cursor: var(--cursor-cute);
+  }
+  input[type="text"]:focus{
+    outline:none;
+    border-color:var(--emerald);
+    box-shadow:0 0 0 4px var(--emerald-light);
+  }
+
+  /* 4-box PIN-style input for the flower answer */
+  .box-row{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin-top:6px;
+  }
+  .box-input{
+    width:52px;
+    height:60px;
+    text-align:center;
+    font-size:24px;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    border-radius:14px;
+    border:2px solid var(--pink-soft);
+    background:var(--white);
+    color:var(--emerald-dark);
+    cursor: var(--cursor-cute);
+  }
+  .box-input:focus{
+    outline:none;
+    border-color:var(--emerald);
+    box-shadow:0 0 0 4px var(--emerald-light);
+  }
+
+  .feedback{
+    min-height:22px;
+    font-weight:700;
+    font-size:14px;
+    margin-top:14px;
+  }
+  .feedback.err{ color:var(--pink-deep); }
+  .feedback.ok{ color:var(--emerald); }
+
+  .hidden{ display:none !important; }
+
+  /* Modal for the "are you sure" popups */
+  .modal-backdrop{
+    position:fixed;
+    inset:0;
+    background:rgba(74,52,46,0.45);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:50;
+    padding:20px;
+  }
+  .modal-backdrop.hidden{ display:none; }
+  .modal-box{
+    background:var(--white);
+    border-radius:22px;
+    padding:30px 26px;
+    max-width:320px;
+    width:100%;
+    text-align:center;
+    box-shadow:var(--shadow);
+    position:relative;
+    animation: popIn .25s ease;
+  }
+  @keyframes popIn{
+    from{ transform:scale(0.85); opacity:0; }
+    to{ transform:scale(1); opacity:1; }
+  }
+  .modal-box p{ margin:6px 0 0; font-size:16px; }
+  .modal-close{
+    position:absolute;
+    top:10px; right:12px;
+    background:none;
+    border:none;
+    font-family:'Baloo 2', sans-serif;
+    font-size:20px;
+    font-weight:700;
+    color:var(--ink-soft);
+    cursor: var(--cursor-cute);
+    line-height:1;
+    padding:4px;
+  }
+  .modal-close:hover{ color:var(--pink-deep); }
+
+  /* Restart link, fixed corner */
+  .restart-link{
+    position:fixed;
+    bottom:14px;
+    left:14px;
+    z-index:40;
+    font-family:'Quicksand', sans-serif;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink-soft);
+    background:rgba(255,255,255,0.7);
+    padding:8px 14px;
+    border-radius:999px;
+    text-decoration:none;
+    cursor: var(--cursor-cute);
+    border:none;
+    opacity:0.75;
+    transition:opacity .2s ease;
+  }
+  .restart-link:hover{ opacity:1; }
+
+  /* 404 scene */
+  .scene-404 .code{
+    font-family:'Baloo 2', sans-serif;
+    font-size:76px;
+    font-weight:800;
+    color:var(--pink-deep);
+    margin-bottom:6px;
+    letter-spacing:2px;
+  }
+  .scene-404 .hint{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-top:20px;
+  }
+
+  .dots::after{
+    content:'';
+    display:inline-block;
+    animation: dots 1.2s steps(4,end) infinite;
+  }
+  @keyframes dots{
+    0%{ content:''; }
+    25%{ content:'.'; }
+    50%{ content:'..'; }
+    75%{ content:'...'; }
+    100%{ content:''; }
+  }
+
+  .morse-block{
+    font-family:'Baloo 2', sans-serif;
+    font-size:20px;
+    letter-spacing:2px;
+    line-height:2;
+    background:var(--emerald-light);
+    border-radius:16px;
+    padding:18px 16px;
+    margin-bottom:22px;
+    color:var(--emerald-dark);
+    word-break:break-word;
+  }
+
+  .salt-rain{
+    position:relative;
+    height:150px;
+    background:linear-gradient(180deg, var(--emerald-light), #fff);
+  }
+  .salt-drop{
+    position:absolute;
+    top:-30px;
+    font-size:26px;
+    animation: saltFall 3.2s linear infinite;
+  }
+  @keyframes saltFall{
+    0%{ transform:translateY(-30px); opacity:0; }
+    10%{ opacity:1; }
+    90%{ opacity:1; }
+    100%{ transform:translateY(170px); opacity:0; }
+  }
+
+  @media (max-width:480px){
+    .card{ padding:28px 20px; border-radius:22px; }
+    h1{ font-size:22px; }
+    h2{ font-size:19px; }
+    p{ font-size:15px; }
+    .box-input{ width:44px; height:54px; font-size:20px; }
+    .scene-404 .code{ font-size:56px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .scene.active, .modal-box, .petal{ animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="card">
+
+    <!-- ============ SCENE: WELCOME ============ -->
+    <section class="scene active" id="scene-welcome">
+      <p class="eyebrow">A little something</p>
+      <h1>Hello, my dear friend...</h1>
+      <p>
+        You know, I thought I'd make this for you (and for me, because I think
+        I'll enjoy making it too). What is this, you ask? It's just a little
+        something to pass the time. I hope you like puzzles, and I'll try
+        not to make them too hard. Each one is linked to our friendship, and
+        I know you say your memory isn't what it used to be, now that you're
+        really old, but please try, for me!
+      </p>
+      <button class="btn btn-primary" onclick="goTo('scene-flower')">Start</button>
+    </section>
+
+    <!-- ============ SCENE: FLOWER ============ -->
+    <section class="scene" id="scene-flower">
+      <p class="eyebrow">Stage One</p>
+      <h2>Pluck every petal</h2>
+      <p>Tap each petal and let it fall.</p>
+
+      <div class="illustration" style="background:linear-gradient(180deg, var(--emerald-light), #fff);">
+        <svg viewBox="0 0 300 300" id="flowerSvg">
+          <ellipse cx="150" cy="255" rx="10" ry="55" fill="#3f8f63"/>
+          <g id="petals"></g>
+          <g id="bloomPetals" style="opacity:0; transform-origin:150px 150px; transform:scale(0.3); transition: opacity .7s ease, transform .7s ease;"></g>
+          <circle cx="150" cy="150" r="24" fill="var(--emerald)"/>
+          <circle cx="142" cy="143" r="4" fill="#ffd9ea"/>
+          <circle cx="158" cy="150" r="3" fill="#ffd9ea"/>
+          <circle cx="148" cy="160" r="3.5" fill="#ffd9ea"/>
+        </svg>
+      </div>
+
+      <div id="flowerQuestion" class="hidden">
+        <h3>Who is this beautiful flower supposed to represent?</h3>
+        <div class="box-row">
+          <input maxlength="1" class="box-input pin" data-i="0">
+          <input maxlength="1" class="box-input pin" data-i="1">
+          <input maxlength="1" class="box-input pin" data-i="2">
+          <input maxlength="1" class="box-input pin" data-i="3">
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="checkPin()">Check</button>
+        </div>
+        <div class="feedback" id="flowerFeedback"></div>
+        <div class="btn-row hidden" id="flowerContinueRow">
+          <button class="btn btn-secondary" onclick="goTo('scene-beach')">Continue</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SCENE: BEACH ============ -->
+    <section class="scene" id="scene-beach">
+      <p class="eyebrow">Stage Two</p>
+      <h2>Drifting Away</h2>
+
+      <div class="illustration">
+        <svg viewBox="0 0 400 240">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#BFEFEA"/>
+              <stop offset="100%" stop-color="#7FD1D8"/>
+            </linearGradient>
+            <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4FB3C9"/>
+              <stop offset="100%" stop-color="#2E86A8"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="400" height="140" fill="url(#sky)"/>
+          <circle cx="335" cy="55" r="30" fill="#F7C7B0"/>
+          <rect x="0" y="130" width="400" height="110" fill="url(#sea)"/>
+          <path d="M0 150 Q20 140 40 150 T80 150 T120 150 T160 150 T200 150 T240 150 T280 150 T320 150 T360 150 T400 150 V240 H0 Z" fill="#3C9BB8" opacity="0.6"/>
+          <path d="M0 168 Q20 158 40 168 T80 168 T120 168 T160 168 T200 168 T240 168 T280 168 T320 168 T360 168 T400 168 V240 H0 Z" fill="#2E86A8" opacity="0.7"/>
+          <!-- raft -->
+          <g transform="translate(150,175)">
+            <rect x="0" y="0" width="90" height="14" rx="6" fill="#C89A63"/>
+            <rect x="0" y="16" width="90" height="10" rx="5" fill="#B5824C"/>
+            <ellipse cx="45" cy="-6" rx="30" ry="10" fill="#F6D0C6"/>
+            <circle cx="20" cy="-10" r="7" fill="#F1B9A6"/>
+          </g>
+        </svg>
+      </div>
+
+      <p>
+        Imagine you're on a raft in the middle of the ocean, sunbathing under
+        the blazing sun, drifting along on the calm waves&hellip; suddenly,
+        your peace is disturbed.
+      </p>
+      <h3>Who's the culprit?</h3>
+      <div class="answer-row">
+        <input type="text" id="beachInput" placeholder="Type a name...">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="checkSimple('beachInput','beachFeedback',['bd3dae5fb91f88a4f0978222dfd58f59a124257cb081486387cbae9df11fb879','764c4c7b78d6fd3b7bf72e531e81b2304ff57df646d084f9b4bdd51b8e350955'],'scene-garden','Of course you blame me.')">Check</button>
+      </div>
+      <div class="feedback" id="beachFeedback"></div>
+      <div class="btn-row hidden" id="beachContinueRow">
+        <button class="btn btn-secondary" onclick="goTo('scene-garden')">Continue</button>
+      </div>
+    </section>
+
+    <!-- ============ SCENE: GARDEN (question) ============ -->
+    <section class="scene" id="scene-garden">
+      <p class="eyebrow">Stage Three</p>
+      <h2>The Garden</h2>
+
+      <div class="illustration" style="background:linear-gradient(180deg,#DCF3E8,#BFE7D2);">
+        <svg viewBox="0 0 400 240">
+          <ellipse cx="200" cy="230" rx="220" ry="40" fill="#8FCBA2"/>
+          <!-- flower -->
+          <rect x="196" y="140" width="8" height="70" fill="#4C9A6B"/>
+          <g transform="translate(200,140)">
+            <ellipse cx="0" cy="-14" rx="10" ry="16" fill="#F3B8CC"/>
+            <ellipse cx="13" cy="0" rx="16" ry="10" fill="#F3B8CC"/>
+            <ellipse cx="0" cy="14" rx="10" ry="16" fill="#F3B8CC"/>
+            <ellipse cx="-13" cy="0" rx="16" ry="10" fill="#F3B8CC"/>
+            <circle cx="0" cy="0" r="9" fill="#F7DE6B"/>
+          </g>
+          <!-- imp (left) -->
+          <g transform="translate(110,175)">
+            <path d="M-14 -6 L-4 -22 L2 -8 Z" fill="#C6383B"/>
+            <path d="M14 -6 L4 -22 L-2 -8 Z" fill="#C6383B"/>
+            <circle cx="0" cy="0" r="22" fill="#E4574F"/>
+            <circle cx="-8" cy="-2" r="3" fill="#4A342E"/>
+            <circle cx="8" cy="-2" r="3" fill="#4A342E"/>
+            <path d="M-7 8 Q0 14 7 8" stroke="#4A342E" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <rect x="-40" y="4" width="22" height="16" rx="3" fill="#3f8f63"/>
+            <rect x="-22" y="0" width="10" height="6" rx="2" fill="#3f8f63"/>
+          </g>
+          <!-- fairy (right) -->
+          <g transform="translate(290,170)">
+            <path d="M-24 -6 Q-40 -6 -34 12 Q-24 8 -18 -2 Z" fill="#F6D0C6"/>
+            <path d="M24 -6 Q40 -6 34 12 Q24 8 18 -2 Z" fill="#F6D0C6"/>
+            <path d="M-14 10 Q0 40 14 10 Z" fill="#EE9FBE"/>
+            <circle cx="0" cy="-4" r="19" fill="#FBDFCB"/>
+            <circle cx="-7" cy="-4" r="2.6" fill="#33473F"/>
+            <circle cx="7" cy="-4" r="2.6" fill="#33473F"/>
+            <path d="M-6 4 Q0 8 6 4" stroke="#33473F" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M0 -24 L4 -34 L8 -22 Z" fill="#F7DE6B"/>
+          </g>
+        </svg>
+      </div>
+
+      <p>
+        Hello, little fairy, do you remember the imp? He's back, and
+        he's found the seed of your favorite flower. What would you do?
+      </p>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="goTo('scene-garden-good')">A. Hug him and plant the seed together</button>
+        <button class="btn btn-secondary" onclick="goTo('scene-garden-bad')">B. Tell him to leave you alone</button>
+      </div>
+    </section>
+
+    <!-- ============ SCENE: GARDEN BAD ============ -->
+    <section class="scene" id="scene-garden-bad">
+      <h2>Oh no.</h2>
+      <p>The imp died of sadness. &#128546; &#9904;</p>
+      <button class="btn btn-primary" onclick="goTo('scene-garden')">Try again</button>
+    </section>
+
+    <!-- ============ SCENE: GARDEN GOOD ============ -->
+    <section class="scene" id="scene-garden-good">
+      <h2>Aww.</h2>
+      <p>They lived happily together until the end of time.</p>
+      <button class="btn btn-primary" onclick="goTo('scene-spice')">Continue</button>
+    </section>
+
+    <!-- ============ SCENE: SPICE ============ -->
+    <section class="scene" id="scene-spice">
+      <p class="eyebrow">Stage Four</p>
+      <h2>The Shopping List</h2>
+
+      <div class="illustration salt-rain">
+        <span class="salt-drop" style="left:4%; animation-delay:0s;">&#129474;</span>
+        <span class="salt-drop" style="left:16%; animation-delay:0.6s;">&#129474;</span>
+        <span class="salt-drop" style="left:28%; animation-delay:1.2s;">&#129474;</span>
+        <span class="salt-drop" style="left:40%; animation-delay:0.3s;">&#129474;</span>
+        <span class="salt-drop" style="left:52%; animation-delay:1.6s;">&#129474;</span>
+        <span class="salt-drop" style="left:64%; animation-delay:0.9s;">&#129474;</span>
+        <span class="salt-drop" style="left:76%; animation-delay:2s;">&#129474;</span>
+        <span class="salt-drop" style="left:88%; animation-delay:0.2s;">&#129474;</span>
+        <span class="salt-drop" style="left:10%; animation-delay:2.4s;">&#129474;</span>
+        <span class="salt-drop" style="left:70%; animation-delay:1.4s;">&#129474;</span>
+      </div>
+
+      <p>If someone were making a shopping list, what's a spice she always forgets to buy?</p>
+      <div class="answer-row">
+        <input type="text" id="spiceInput" placeholder="Type your answer...">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="checkSimple('spiceInput','spiceFeedback',['63479ad69a090b258277ec8fba6f99419a2ffb248981510657c944ccd1148e97','9b2389f06978fe3ef6dd57f8720fc1dbe6a2d8e9265d3795ed2ee2df6bd760a0'],'scene-creature','If only it tasted like chocolate.')">Check</button>
+      </div>
+      <div class="feedback" id="spiceFeedback"></div>
+      <div class="btn-row hidden" id="spiceContinueRow">
+        <button class="btn btn-secondary" onclick="goTo('scene-creature')">Continue</button>
+      </div>
+    </section>
+
+    <!-- ============ SCENE: CREATURE ============ -->
+    <section class="scene" id="scene-creature">
+      <p class="eyebrow">Stage Five</p>
+      <h2>Something Mystical</h2>
+
+      <div class="illustration">
+        <svg viewBox="0 0 400 200">
+          <defs>
+            <linearGradient id="rainbowSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FDEFF3"/>
+              <stop offset="100%" stop-color="#DFF3EA"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="200" fill="url(#rainbowSky)"/>
+          <g fill="none" stroke-width="14" stroke-linecap="round">
+            <path d="M20 200 A180 180 0 0 1 380 200" stroke="#E63946"/>
+            <path d="M34 200 A166 166 0 0 1 366 200" stroke="#F4A261"/>
+            <path d="M48 200 A152 152 0 0 1 352 200" stroke="#F7DE6B"/>
+            <path d="M62 200 A138 138 0 0 1 338 200" stroke="#6FCF97"/>
+            <path d="M76 200 A124 124 0 0 1 324 200" stroke="#56A9E8"/>
+            <path d="M90 200 A110 110 0 0 1 310 200" stroke="#9B6FD6"/>
+          </g>
+          <g fill="#fff" opacity="0.9">
+            <ellipse cx="55" cy="172" rx="28" ry="13"/>
+            <ellipse cx="80" cy="166" rx="20" ry="11"/>
+            <ellipse cx="345" cy="176" rx="24" ry="11"/>
+            <ellipse cx="365" cy="168" rx="18" ry="9"/>
+          </g>
+        </svg>
+      </div>
+
+      <div id="creatureQ1">
+        <p>What mystical creature do you feel like turning into, lately?</p>
+        <div class="answer-row">
+          <input type="text" id="creatureInput" placeholder="Type your answer...">
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="checkCreature()">Check</button>
+        </div>
+        <div class="feedback" id="creatureFeedback"></div>
+        <div class="btn-row hidden" id="creatureNextRow">
+          <button class="btn btn-secondary" onclick="revealDiet()">Next</button>
+        </div>
+      </div>
+
+      <div id="creatureQ2" class="hidden">
+        <h3>What do unicorns eat?</h3>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="chooseDiet('A')">A. Humans</button>
+          <button class="btn btn-secondary" onclick="chooseDiet('B')">B. Sweets</button>
+        </div>
+      </div>
+
+      <div id="creatureGood" class="hidden">
+        <p><strong>Excellent choice!</strong></p>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="goTo('scene-encourage')">Continue</button>
+          <button class="btn btn-secondary" onclick="goBackDiet()">Go back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SCENE: ENCOURAGE ============ -->
+    <section class="scene" id="scene-encourage">
+      <h2>You're doing so well!</h2>
+      <p>Keep going, sweetie, you're the best! xoxo</p>
+      <button class="btn btn-primary" onclick="goTo('scene-bookmark-color')">Continue</button>
+    </section>
+
+    <!-- ============ SCENE: BOOKMARK COLOR ============ -->
+    <section class="scene" id="scene-bookmark-color">
+      <p class="eyebrow">Stage Six</p>
+      <h2>Beep boop bap</h2>
+      <div class="morse-block">.-- .... .- - / .. ... / - .... . / --- ..- - .-.. .. -. . / -.-. --- .-.. --- ..- .-. / --- ..-. / -.-- --- ..- .-. / -... --- --- -.- -- .- .-. -.- ..--..</div>
+      <div class="answer-row">
+        <input type="text" id="colorInput" placeholder="Type your answer...">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="checkSimple('colorInput','colorFeedback',['4d9cc16a4a1e920f149a070217eb8ae575ed2522c8d1308700fd84d6d6166a84','a67a41c8bc79d5da917b5051f1f0d3f5aeb4b63ba246b3546a961ef7a3c7d931'],'scene-bookmark-page','And you never used it. \u{1F622}')">Check</button>
+      </div>
+      <div class="feedback" id="colorFeedback"></div>
+      <div class="btn-row hidden" id="colorContinueRow">
+        <button class="btn btn-secondary" onclick="goTo('scene-bookmark-page')">Continue</button>
+      </div>
+    </section>
+
+    <!-- ============ SCENE: BOOKMARK PAGE ============ -->
+    <section class="scene" id="scene-bookmark-page">
+      <p class="eyebrow">Stage Seven</p>
+      <h2>Riddle me this</h2>
+      <p>A bookmark has lost its place. Which page was it keeping?</p>
+      <div class="answer-row">
+        <input type="text" id="pageInput" placeholder="Type your answer...">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="checkSimple('pageInput','pageFeedback',['99a0b871c9047c4f5555fcf062e0623174bae38746fece6efdf032d80fb2221a'],'scene-thankyou','And you say you don\'t have a good memory.')">Check</button>
+      </div>
+      <div class="feedback" id="pageFeedback"></div>
+      <div class="btn-row hidden" id="pageContinueRow">
+        <button class="btn btn-secondary" onclick="goTo('scene-thankyou')">Continue</button>
+      </div>
+    </section>
+
+    <!-- ============ SCENE: THANK YOU ============ -->
+    <section class="scene" id="scene-thankyou">
+      <h2>Almost there</h2>
+      <p>
+        We're getting close to the end, I don't want to bore you too
+        much. I wanted to thank you for being awesome, and for really taking
+        the time to have a connection with me, for spending time chatting,
+        and just being attentive.
+      </p>
+      <button class="btn btn-primary" onclick="goTo('scene-recap')">Next</button>
+    </section>
+
+    <!-- ============ SCENE: RECAP ============ -->
+    <section class="scene" id="scene-recap">
+      <h2>That's it, for now</h2>
+      <p>
+        This was &ldquo;the puzzle,&rdquo; so far. I might come back to it
+        and build on top of it, or maybe make a whole new version, if you
+        enjoyed it. It came out a bit shorter than I wanted, but I hope you
+        enjoyed even a little bit of it.
+      </p>
+      <button class="btn btn-primary" onclick="goTo('scene-final-question')">Next</button>
+    </section>
+
+    <!-- ============ SCENE: FINAL QUESTION ============ -->
+    <section class="scene" id="scene-final-question">
+      <h2>One last thing...</h2>
+      <p>
+        Do you want me to tell you what I really think and feel, my
+        deepest thoughts, the ones I don't have the nerve to say?
+      </p>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goTo('scene-died')">A. No</button>
+        <button class="btn btn-primary" onclick="startConfess()">B. Yes</button>
+      </div>
+    </section>
+
+    <!-- ============ SCENE: DIED ============ -->
+    <section class="scene" id="scene-died">
+      <h2>Oh...</h2>
+      <p>I died of sadness. &#128128;</p>
+    </section>
+
+    <!-- ============ SCENE: CONFESS (leads to fake 404) ============ -->
+    <section class="scene" id="scene-confess">
+      <h2>I wanted to s<span class="dots"></span></h2>
+    </section>
+
+    <!-- ============ SCENE: 404 ============ -->
+    <section class="scene scene-404" id="scene-404">
+      <div class="code">404</div>
+      <h2>This page could not be found.</h2>
+      <p>The content you're looking for doesn't exist, was moved, or never made it past "I wanted to s..."</p>
+      <p class="hint">(I guess you'll never know. &#128521;)</p>
+    </section>
+
+  </div>
+</div>
+
+<button class="restart-link" onclick="restartAll()">&#8635; restart</button>
+
+<!-- ============ MODAL for the unicorn-diet joke ============ -->
+<div class="modal-backdrop hidden" id="modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <p id="modalText"></p>
+  </div>
+</div>
+
+<script>
+/* ---------------------------------------------------------
+   Navigation
+--------------------------------------------------------- */
+function goTo(id){
+  document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+  try{ sessionStorage.setItem('puzzleStage', id); }catch(e){}
+}
+
+function restartAll(){
+  try{ sessionStorage.removeItem('puzzleStage'); }catch(e){}
+  location.reload();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  buildPetals();
+  buildBloomPetals();
+  setupPinBoxes();
+  let saved = null;
+  try{ saved = sessionStorage.getItem('puzzleStage'); }catch(e){}
+  if (saved && document.getElementById(saved)) {
+    goTo(saved);
+  }
+});
+
+/* ---------------------------------------------------------
+   Hashing helper
+--------------------------------------------------------- */
+async function sha256(text){
+  const enc = new TextEncoder().encode(text);
+  const buf = await crypto.subtle.digest('SHA-256', enc);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+async function matchesAny(raw, hashList){
+  const clean = raw.trim().toLowerCase();
+  if (!clean) return false;
+  const hash = await sha256(clean);
+  return hashList.includes(hash);
+}
+
+/* ---------------------------------------------------------
+   Generic single-input answer checker
+   inputId: text input, feedbackId: feedback <div>,
+   hashList: array of accepted SHA-256 hashes, nextScene: id to continue to
+--------------------------------------------------------- */
+/* ---------------------------------------------------------
+   Generic single-input answer checker
+   inputId: text input, feedbackId: feedback <div>,
+   hashList: array of accepted SHA-256 hashes, nextScene: id to continue to,
+   successMsg: text shown when the answer is correct
+--------------------------------------------------------- */
+async function checkSimple(inputId, feedbackId, hashList, nextScene, successMsg){
+  const input = document.getElementById(inputId);
+  const feedback = document.getElementById(feedbackId);
+  const ok = await matchesAny(input.value, hashList);
+  if (ok){
+    feedback.textContent = successMsg;
+    feedback.className = 'feedback ok';
+    const row = feedback.nextElementSibling;
+    if (row) row.classList.remove('hidden');
+    input.disabled = true;
+  } else {
+    feedback.textContent = 'Not quite, try again!';
+    feedback.className = 'feedback err';
+  }
+}
+
+/* ---------------------------------------------------------
+   Flower petals
+--------------------------------------------------------- */
+const PETAL_COLORS = ['#161616','#3a3a3a','#5e5e5e','#828282','#a8a8a8','#ececec'];
+const BLOOM_COLOR = '#E4423F';
+let petalsRemaining = PETAL_COLORS.length;
+
+function buildPetals(){
+  const g = document.getElementById('petals');
+  const cx = 150, cy = 150, radius = 55;
+  PETAL_COLORS.forEach((color, i) => {
+    const angle = i * (360 / PETAL_COLORS.length);
+
+    // Outer <g> is CSS-animated only (the "fall"). It never gets an SVG
+    // transform attribute, so there's nothing for the CSS transition to
+    // fight with.
+    const outer = document.createElementNS('http://www.w3.org/2000/svg','g');
+    outer.setAttribute('class','petal');
+    outer.style.cursor = 'pointer';
+    outer.style.transition = 'transform .6s ease, opacity .6s ease';
+
+    // Inner <ellipse> is positioned purely via the SVG transform ATTRIBUTE
+    // (never touched by CSS), so its rotation always renders correctly.
+    const ellipse = document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+    ellipse.setAttribute('cx', cx);
+    ellipse.setAttribute('cy', cy - radius);
+    ellipse.setAttribute('rx', 22);
+    ellipse.setAttribute('ry', 48);
+    ellipse.setAttribute('fill', color);
+    ellipse.setAttribute('stroke', '#4A3630');
+    ellipse.setAttribute('stroke-width', '1.5');
+    ellipse.setAttribute('transform', `rotate(${angle} ${cx} ${cy})`);
+    outer.appendChild(ellipse);
+
+    outer.addEventListener('click', () => fallPetal(outer));
+    g.appendChild(outer);
+  });
+}
+
+// The re-bloomed flower: same layout, all petals red, built once up front
+// but kept invisible (opacity 0, scaled down) until every original petal falls.
+function buildBloomPetals(){
+  const g = document.getElementById('bloomPetals');
+  const cx = 150, cy = 150, radius = 55;
+  PETAL_COLORS.forEach((color, i) => {
+    const angle = i * (360 / PETAL_COLORS.length);
+    const ellipse = document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+    ellipse.setAttribute('cx', cx);
+    ellipse.setAttribute('cy', cy - radius);
+    ellipse.setAttribute('rx', 22);
+    ellipse.setAttribute('ry', 48);
+    ellipse.setAttribute('fill', BLOOM_COLOR);
+    ellipse.setAttribute('stroke', '#4A3630');
+    ellipse.setAttribute('stroke-width', '1.5');
+    ellipse.setAttribute('transform', `rotate(${angle} ${cx} ${cy})`);
+    g.appendChild(ellipse);
+  });
+}
+
+function fallPetal(petal){
+  if (petal.dataset.fallen) return;
+  petal.dataset.fallen = 'true';
+  petal.style.transform = 'translateY(220px) rotate(50deg)';
+  petal.style.opacity = '0';
+  petalsRemaining--;
+  setTimeout(() => {
+    petal.style.visibility = 'hidden';
+    if (petalsRemaining === 0){
+      const bloom = document.getElementById('bloomPetals');
+      bloom.style.opacity = '1';
+      bloom.style.transform = 'scale(1)';
+      document.getElementById('flowerQuestion').classList.remove('hidden');
+    }
+  }, 600);
+}
+
+/* ---------------------------------------------------------
+   4-box PIN input (flower answer: "Cami")
+--------------------------------------------------------- */
+function setupPinBoxes(){
+  const boxes = document.querySelectorAll('.pin');
+  boxes.forEach((box, idx) => {
+    box.addEventListener('input', () => {
+      box.value = box.value.slice(-1);
+      if (box.value && boxes[idx+1]) boxes[idx+1].focus();
+    });
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !box.value && boxes[idx-1]) boxes[idx-1].focus();
+    });
+  });
+}
+
+async function checkPin(){
+  const boxes = document.querySelectorAll('.pin');
+  const combined = Array.from(boxes).map(b => b.value).join('');
+  const feedback = document.getElementById('flowerFeedback');
+  const ok = await matchesAny(combined, ['3a48d3ed7d6c02fb57e559562865cc40e58aeaa1920bbf6017cda684703ba73f']);
+  if (ok){
+    feedback.textContent = 'You are soooo right \u{1F609}';
+    feedback.className = 'feedback ok';
+    document.getElementById('flowerContinueRow').classList.remove('hidden');
+    boxes.forEach(b => b.disabled = true);
+  } else {
+    feedback.textContent = 'Not quite, try again!';
+    feedback.className = 'feedback err';
+  }
+}
+
+/* ---------------------------------------------------------
+   Creature stage (unicorn -> what do unicorns eat)
+--------------------------------------------------------- */
+async function checkCreature(){
+  const input = document.getElementById('creatureInput');
+  const feedback = document.getElementById('creatureFeedback');
+  const ok = await matchesAny(input.value, ['c6cb50e7eea0df1fd3eaf52ada2358f5423afd7c0b5ee2395231a9b3208ffcaf']);
+  if (ok){
+    feedback.textContent = 'I thought it was pegasus \u2728';
+    feedback.className = 'feedback ok';
+    input.disabled = true;
+    document.getElementById('creatureNextRow').classList.remove('hidden');
+  } else {
+    feedback.textContent = 'Not quite, try again!';
+    feedback.className = 'feedback err';
+  }
+}
+
+function revealDiet(){
+  document.getElementById('creatureQ1').classList.add('hidden');
+  document.getElementById('creatureQ2').classList.remove('hidden');
+}
+
+let sweetsClicks = 0;
+function chooseDiet(option){
+  if (option === 'A'){
+    document.getElementById('creatureQ2').classList.add('hidden');
+    document.getElementById('creatureGood').classList.remove('hidden');
+    return;
+  }
+  // option B
+  sweetsClicks++;
+  if (sweetsClicks === 1){
+    openModal('Are you sure?');
+  } else if (sweetsClicks === 2){
+    openModal('Are you reaaaaaaly sure about this?');
+  } else {
+    goTo('scene-encourage');
+  }
+}
+
+function goBackDiet(){
+  document.getElementById('creatureGood').classList.add('hidden');
+  document.getElementById('creatureQ2').classList.remove('hidden');
+}
+
+function openModal(text){
+  document.getElementById('modalText').textContent = text;
+  document.getElementById('modal').classList.remove('hidden');
+}
+function closeModal(){
+  document.getElementById('modal').classList.add('hidden');
+}
+
+/* ---------------------------------------------------------
+   Final confession -> fake 404
+--------------------------------------------------------- */
+function startConfess(){
+  goTo('scene-confess');
+  setTimeout(() => { goTo('scene-404'); }, 1400);
+}
+</script>
+
+</body>
+</html>
