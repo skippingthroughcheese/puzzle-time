@@ -297,34 +297,7 @@
     transition:opacity .2s ease;
   }
   .restart-link:hover{ opacity:1; }
-
-  /* 404 scene */
-  .scene-404 .code{
-    font-family:'Baloo 2', sans-serif;
-    font-size:76px;
-    font-weight:800;
-    color:var(--pink-deep);
-    margin-bottom:6px;
-    letter-spacing:2px;
-  }
-  .scene-404 .hint{
-    font-size:13px;
-    color:var(--ink-soft);
-    margin-top:20px;
-  }
-
-  .dots::after{
-    content:'';
-    display:inline-block;
-    animation: dots 1.2s steps(4,end) infinite;
-  }
-  @keyframes dots{
-    0%{ content:''; }
-    25%{ content:'.'; }
-    50%{ content:'..'; }
-    75%{ content:'...'; }
-    100%{ content:''; }
-  }
+  .reading .restart-link{ display:none; }
 
   .morse-block{
     font-family:'Baloo 2', sans-serif;
@@ -357,13 +330,51 @@
     100%{ transform:translateY(170px); opacity:0; }
   }
 
+  /* Letter / confession text */
+  .letter{ width:100%; text-align:left; }
+  .letter p{
+    font-size:16px;
+    line-height:1.8;
+    margin:0 0 18px;
+    overflow-wrap:anywhere;
+  }
+  .letter p:last-child{ margin-bottom:0; }
+  .switch-row{ margin-top:28px; }
+  .letter-short{
+    text-align:center;
+    font-size:18px;
+    line-height:1.8;
+    width:100%;
+    margin:0;
+  }
+
+  .version-buttons{
+    flex-direction:column;
+    align-items:stretch;
+    width:100%;
+    max-width:340px;
+    margin-top:14px;
+  }
+
+  /* Warning popup */
+  .modal-box.wide{ max-width:380px; }
+  .warn-text{ font-size:16px; line-height:1.6; margin:0; }
+  .warn-buttons{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    margin-top:22px;
+  }
+  .btn-big{ width:100%; font-size:22px; padding:18px 24px; }
+  .btn-small{ font-size:13px; padding:8px 22px; }
+
   @media (max-width:480px){
     .card{ padding:28px 20px; border-radius:22px; }
     h1{ font-size:22px; }
     h2{ font-size:19px; }
     p{ font-size:15px; }
     .box-input{ width:44px; height:54px; font-size:20px; }
-    .scene-404 .code{ font-size:56px; }
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -388,7 +399,10 @@
         I know you say your memory isn't what it used to be, now that you're
         really old, but please try, for me!
       </p>
-      <button class="btn btn-primary" onclick="goTo('scene-flower')">Start</button>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="goTo('scene-flower')">Start</button>
+        <button class="btn btn-secondary" onclick="goTo('scene-shortcut')">Skip to the end</button>
+      </div>
     </section>
 
     <!-- ============ SCENE: FLOWER ============ -->
@@ -683,7 +697,7 @@
       <p>
         We're getting close to the end, I don't want to bore you too
         much. I wanted to thank you for being awesome, and for really taking
-        the time to have a connection with me, for spending time chatting,
+        the time to have a connection with me: for spending time chatting,
         and just being attentive.
       </p>
       <button class="btn btn-primary" onclick="goTo('scene-recap')">Next</button>
@@ -710,7 +724,7 @@
       </p>
       <div class="btn-row">
         <button class="btn btn-secondary" onclick="goTo('scene-died')">A. No</button>
-        <button class="btn btn-primary" onclick="startConfess()">B. Yes</button>
+        <button class="btn btn-primary" onclick="goTo('scene-versions')">B. Yes</button>
       </div>
     </section>
 
@@ -720,17 +734,52 @@
       <p>I died of sadness. &#128128;</p>
     </section>
 
-    <!-- ============ SCENE: CONFESS (leads to fake 404) ============ -->
-    <section class="scene" id="scene-confess">
-      <h2>I wanted to s<span class="dots"></span></h2>
+    <!-- ============ SCENE: SHORTCUT PASSWORD (from the first page) ============ -->
+    <section class="scene" id="scene-shortcut">
+      <h2>Dream bag?</h2>
+      <div class="answer-row">
+        <input type="text" id="shortcutInput" placeholder="Type your answer..." autocomplete="off">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="checkShortcut()">Check</button>
+        <button class="btn btn-secondary" onclick="goTo('scene-welcome')">Back</button>
+      </div>
+      <div class="feedback" id="shortcutFeedback"></div>
     </section>
 
-    <!-- ============ SCENE: 404 ============ -->
-    <section class="scene scene-404" id="scene-404">
-      <div class="code">404</div>
-      <h2>This page could not be found.</h2>
-      <p>The content you're looking for doesn't exist, was moved, or never made it past "I wanted to s..."</p>
-      <p class="hint">(I guess you'll never know. &#128521;)</p>
+    <!-- ============ SCENE: TWO VERSIONS ============ -->
+    <section class="scene" id="scene-versions">
+      <h2>There are 2 versions of what I have to say:</h2>
+      <div class="btn-row version-buttons">
+        <button class="btn btn-primary" onclick="chooseVersion('short')">The short version</button>
+        <button class="btn btn-secondary" onclick="chooseVersion('long')">The wall of text version</button>
+      </div>
+    </section>
+
+    <!-- ============ SCENE: SHORT VERSION (191 characters of dummy text, replace it with yours) ============ -->
+    <section class="scene" id="scene-short">
+      <p class="letter letter-short">Shortly, I have a crush on you. And then there is the option where you like me too, or there is the option where you tell me to fuck off and leave you alone. Thanks for coming to my Ted talk.</p>
+      <div class="btn-row switch-row">
+        <button class="btn btn-secondary" onclick="goTo('scene-long')">Read the wall of text version</button>
+      </div>
+    </section>
+
+    <!-- ============ SCENE: LONG VERSION (4122 characters of dummy text, replace it with yours) ============ -->
+    <!-- One <p> per paragraph. Add or remove <p> lines freely. -->
+    <section class="scene" id="scene-long">
+      <div class="letter">
+        <p>I'm not sure if I'm saying this too late or if I'm messing everything up for saying it, but I owe it to myself to write it down at least and say it. In short I have a crush and I really like you, it's been like this for a good while, I know you might have noticed it too, but I feel like I just have to right out say it, to get it out of my system. I hope this will be for the better and no matter your response, I hope there won't be any animosities between us as it often happens when a girl finds out she's liked by someone and maybe it's not mutual.</p>
+        <p>I don't even know when it started, but it was probably like half a year ago, a month or maybe less after I've met you, I got to learn some things about you, see how you react and behave with others and myself and I while having an awesome time getting to talk to you, and bit by bit I've felt that I found a kind, smart and witty person, someone that can make almost anyone feel safe and welcome in their presence, I got drawn by your infectious gaze and your great laugh, I just felt a connection and chemistry which honestly I can say I've only saw it with a handful of people, if even that.</p>
+        <p>I tried numerous time to lose these thoughts and leave you be after I found out you have a relation, I really did, but now I feel helpless, it doesn't seem to work that well, as mush as I tried to repress my feelings or try to be rational about it, at time it was pointless as every time I see you and talk to you, I feel pulled in. I dream about you with my eye open or even when I sleep, I find it puzzling that I legit had dreams nights in a row where you were present, so even when I had no control my brain betrays me and finds a way to think of you. Given this, at this point I can't be too rational when I interact with you, that's why lately when I do talk with you, I can't even muster two words, and so I hope by writing this down I can get some ease. I wanted to tell you this to your face for sometime, it's just never felt like the "right" time and I got a feel that you caught on that I have a thing for you and wanted space. </p>
+        <p>I must say, while thinking about what I'm telling you here, I feel shame intruding your relation, I know that what I'm saying is very selfish of me, but like I said, I feel that have to do right by me, and I feel like this is the right thing to do, this is what I want, I want to get to know you better, I want to see your face and hear you voice everyday that I wake up, I want to be there and listen to every word you have, I want to be there for you when you feel down, I want to help you reach your goals and be there to congratulate you when you achieve them, I want to be right there with you. </p>
+        <p>Well... this is what I want, which sometimes doesn't a line with what the other person wants. I don't want to put words in your moth but my feeling is that you had, maybe still have a thing for me as well, but maybe things are more complicated then it seems, I understand you have a life and a circle of friends and I can think of many more reasons that won't favor me, but you are the only know with the answers. I just know what I want, and I know you are the only person that in the last maybe two years that made me feel again and gave me a spark that I'm chasing.</p>
+        <p>Don't get me wrong, this is not a love letter, I just like you and these are my desires, these are my curiosities and my thoughts, this is my part of the story that I want to start with you.</p>
+        <p>So what did I want with this message? For once, is to tell you that I like you, I just wanted to get it out and to be said, secondly to see if there was ever something from your part, thirdly is that I do need your help, I need you to tell me that we can't ever be together, I know you can be sweet, but I don't you to try and protect my feelings, I want you to say your truth, I want you to be honest with yourself and me. I just hope after reading it I can break the spell and stop whatever nonsense I've been coping with and feeding myself with. 
+            Even though realistically I know your answer, do me this favor and lay it out, clarity probably is for the better.</p>
+      </div>
+      <div class="btn-row switch-row">
+        <button class="btn btn-secondary" onclick="goTo('scene-short')">Read the short version</button>
+      </div>
     </section>
 
   </div>
@@ -746,6 +795,17 @@
   </div>
 </div>
 
+<!-- ============ MODAL: warning before the confession ============ -->
+<div class="modal-backdrop hidden" id="warnModal">
+  <div class="modal-box wide">
+    <p class="warn-text">The next thing you will see might not be to your liking and might ruin your holidays. You can read it after New Year's Eve, so proceed with caution.</p>
+    <div class="warn-buttons">
+      <button class="btn btn-primary btn-big" onclick="warnQuit()">Quit</button>
+      <button class="btn btn-secondary btn-small" onclick="warnNext()">Next</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ---------------------------------------------------------
    Navigation
@@ -754,7 +814,11 @@ function goTo(id){
   document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   window.scrollTo({top:0, behavior:'smooth'});
-  try{ sessionStorage.setItem('puzzleStage', id); }catch(e){}
+  // Never resume straight into the confession texts, so the warning is always shown first
+  const isText = (id === 'scene-short' || id === 'scene-long');
+  document.body.classList.toggle('reading', isText);
+  const toSave = isText ? 'scene-versions' : id;
+  try{ sessionStorage.setItem('puzzleStage', toSave); }catch(e){}
 }
 
 function restartAll(){
@@ -932,7 +996,7 @@ async function checkCreature(){
   const feedback = document.getElementById('creatureFeedback');
   const ok = await matchesAny(input.value, ['c6cb50e7eea0df1fd3eaf52ada2358f5423afd7c0b5ee2395231a9b3208ffcaf']);
   if (ok){
-    feedback.textContent = 'I thought it was pegasus \u2728';
+    feedback.textContent = 'Yes! \u2728';
     feedback.className = 'feedback ok';
     input.disabled = true;
     document.getElementById('creatureNextRow').classList.remove('hidden');
@@ -979,11 +1043,38 @@ function closeModal(){
 }
 
 /* ---------------------------------------------------------
-   Final confession -> fake 404
+   Shortcut password (first page -> last question)
 --------------------------------------------------------- */
-function startConfess(){
-  goTo('scene-confess');
-  setTimeout(() => { goTo('scene-404'); }, 1400);
+async function checkShortcut(){
+  const input = document.getElementById('shortcutInput');
+  const feedback = document.getElementById('shortcutFeedback');
+  const ok = await matchesAny(input.value, ['bdcac4da5eef8f1b73ced700091790cd837d35c14fe22a2c95085c217af596e0']);
+  if (ok){
+    goTo('scene-final-question');
+  } else {
+    feedback.textContent = 'Not quite, try again!';
+    feedback.className = 'feedback err';
+  }
+}
+
+/* ---------------------------------------------------------
+   Two versions + warning popup
+--------------------------------------------------------- */
+let chosenVersion = null;
+
+function chooseVersion(version){
+  chosenVersion = version;
+  document.getElementById('warnModal').classList.remove('hidden');
+}
+
+function warnQuit(){
+  chosenVersion = null;
+  document.getElementById('warnModal').classList.add('hidden');
+}
+
+function warnNext(){
+  document.getElementById('warnModal').classList.add('hidden');
+  goTo(chosenVersion === 'long' ? 'scene-long' : 'scene-short');
 }
 </script>
 
